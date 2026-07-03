@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import type { SurveyCreateParams } from './types';
+import React, { useState, useEffect } from 'react';
+import type { SurveyCreateParams, QuestionsJSON } from './types';
 import { toDatetimeLocal, fromDatetimeLocal } from './dateUtils';
 import AdminButton from '../../../components/admin/AdminButton';
+import SurveyBuilder from './SurveyBuilder';
+import { isBuilderCompatible } from '../../survey/surveyCompatibility';
+import { useToast } from '../../ui/ToastContext';
 
 interface SurveyFormProps {
   initialValues?: Partial<SurveyCreateParams>;
@@ -32,8 +35,18 @@ const SurveyForm: React.FC<SurveyFormProps> = ({
   const [questionsRaw, setQuestionsRaw] = useState(
     JSON.stringify(values.questions_json, null, 2)
   );
+  const [editorMode, setEditorMode] = useState<'builder' | 'raw'>(
+    isBuilderCompatible(values.questions_json) ? 'builder' : 'raw'
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync builder -> raw when values.questions_json changes in builder mode
+  useEffect(() => {
+    if (editorMode === 'builder') {
+      setQuestionsRaw(JSON.stringify(values.questions_json, null, 2));
+    }
+  }, [values.questions_json, editorMode]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -48,7 +61,37 @@ const SurveyForm: React.FC<SurveyFormProps> = ({
   };
 
   const handleQuestionsChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setQuestionsRaw(e.target.value);
+    const raw = e.target.value;
+    setQuestionsRaw(raw);
+    try {
+      const parsed = JSON.parse(raw);
+      setValues((prev) => ({ ...prev, questions_json: parsed }));
+    } catch (err) {
+      // Keep invalid JSON in raw state, but values.questions_json stays at last valid state or handleSubmit will catch it
+    }
+  };
+
+  const { showToast } = useToast();
+
+  const handleBuilderChange = (questions: QuestionsJSON) => {
+    setValues((prev) => ({ ...prev, questions_json: questions }));
+  };
+
+  const switchMode = (mode: 'builder' | 'raw') => {
+    if (mode === 'builder') {
+      try {
+        const parsed = JSON.parse(questionsRaw);
+        if (!isBuilderCompatible(parsed)) {
+          showToast('このJSONはビルダーに対応していないため、切り替えられません。', 'error');
+          return;
+        }
+        setValues((prev) => ({ ...prev, questions_json: parsed }));
+      } catch (err) {
+        showToast('JSONの形式が正しくありません。', 'error');
+        return;
+      }
+    }
+    setEditorMode(mode);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,6 +104,26 @@ const SurveyForm: React.FC<SurveyFormProps> = ({
     } catch (err) {
       setError('JSONの形式が正しくありません。');
       return;
+    }
+
+    // Duplicate name check if in builder mode
+    if (editorMode === 'builder') {
+      try {
+        const names = new Set<string>();
+        questionsJson.pages?.forEach((page: any) => {
+          page.elements?.forEach((element: any) => {
+            if (typeof element.name === 'string') {
+              if (names.has(element.name)) {
+                throw new Error(`質問名 "${element.name}" が重複しています。`);
+              }
+              names.add(element.name);
+            }
+          });
+        });
+      } catch (err: any) {
+        showToast(err.message, 'error');
+        return;
+      }
     }
 
     try {
@@ -201,16 +264,51 @@ const SurveyForm: React.FC<SurveyFormProps> = ({
       </div>
 
       <div className="form-group">
-        <label htmlFor="questions_json">アンケート構成 (JSON)</label>
-        <textarea
-          id="questions_json"
-          value={questionsRaw}
-          onChange={handleQuestionsChange}
-          className="form-control"
-          rows={15}
-          style={{ fontFamily: 'monospace', fontSize: '0.875rem' }}
-        />
-        <span className="form-help">SurveyJS形式のJSONを入力してください。</span>
+        <h3 className="admin-section-title">アンケート構成</h3>
+        <div className="admin-tabs-container" style={{ marginBottom: '1rem' }}>
+          <div className="admin-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              id="tab-builder"
+              aria-selected={editorMode === 'builder'}
+              aria-controls="panel-builder"
+              className={`admin-tab ${editorMode === 'builder' ? 'active' : ''}`}
+              onClick={() => switchMode('builder')}
+            >
+              ビルダー
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-raw"
+              aria-selected={editorMode === 'raw'}
+              aria-controls="panel-raw"
+              className={`admin-tab ${editorMode === 'raw' ? 'active' : ''}`}
+              onClick={() => switchMode('raw')}
+            >
+              RAW JSON
+            </button>
+          </div>
+        </div>
+
+        {editorMode === 'builder' ? (
+          <div id="panel-builder" role="tabpanel" aria-labelledby="tab-builder">
+            <SurveyBuilder value={values.questions_json} onChange={handleBuilderChange} />
+          </div>
+        ) : (
+          <div id="panel-raw" role="tabpanel" aria-labelledby="tab-raw">
+            <textarea
+              id="questions_json"
+              value={questionsRaw}
+              onChange={handleQuestionsChange}
+              className="form-control"
+              rows={15}
+              style={{ fontFamily: 'monospace', fontSize: '0.875rem' }}
+            />
+            <span className="form-help">SurveyJS形式のJSONを入力してください。</span>
+          </div>
+        )}
       </div>
 
       <div className="form-actions">
