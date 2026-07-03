@@ -111,6 +111,7 @@ class RequestSafetyMiddlewareTest extends TestCase
         $request = (new ServerRequestFactory())->createServerRequest('POST', '/api/test')
             ->withHeader('Origin', 'https://example.com')
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded');
+        $request->getBody()->write('foo=bar');
 
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->expects($this->never())->method('handle');
@@ -125,6 +126,7 @@ class RequestSafetyMiddlewareTest extends TestCase
         $request = (new ServerRequestFactory())->createServerRequest('POST', '/api/test')
             ->withHeader('Origin', 'https://example.com')
             ->withHeader('Content-Type', 'application/jsonp');
+        $request->getBody()->write('callback({"a":1})');
 
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->expects($this->never())->method('handle');
