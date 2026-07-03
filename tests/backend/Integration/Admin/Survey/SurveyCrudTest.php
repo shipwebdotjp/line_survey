@@ -14,25 +14,31 @@ class SurveyCrudTest extends TestCase
 
     protected function setUp(): void
     {
+        // Force session for testing
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $_SESSION['owner_user_id'] = 1;
+
         $this->app = require __DIR__ . '/../../../../../backend/bootstrap/app.php';
         $this->db = $this->app->getContainer()->get(ConnectionInterface::class);
         $this->db->beginTransaction();
-
-        // Setup Basic Auth
-        $settings = $this->app->getContainer()->get(Settings::class);
-        $this->user = $settings->get('auth.admin_user');
-        $this->pass = $settings->get('auth.admin_pass');
     }
 
     protected function tearDown(): void
     {
         $this->db->rollBack();
+        unset($_SESSION['owner_user_id']);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
     }
 
     private function createRequest(string $method, string $path, array $body = null)
     {
         $request = (new ServerRequestFactory())->createServerRequest($method, $path);
-        $request = $request->withHeader('Authorization', 'Basic ' . base64_encode($this->user . ':' . $this->pass));
+        // Bypass RequestSafetyMiddleware
+        $request = $request->withHeader('Origin', 'http://localhost:5173');
 
         if ($body !== null) {
             $request = $request->withHeader('Content-Type', 'application/json');
@@ -44,7 +50,7 @@ class SurveyCrudTest extends TestCase
 
     public function testListSurveys()
     {
-        $request = $this->createRequest('GET', '/api/admin/surveys');
+        $request = $this->createRequest('GET', '/api/manage/surveys');
         $response = $this->app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -60,7 +66,7 @@ class SurveyCrudTest extends TestCase
             'questions_json' => ['pages' => []],
             'status' => 'draft'
         ];
-        $request = $this->createRequest('POST', '/api/admin/surveys', $body);
+        $request = $this->createRequest('POST', '/api/manage/surveys', $body);
         $response = $this->app->handle($request);
 
         $this->assertEquals(201, $response->getStatusCode());
@@ -70,6 +76,7 @@ class SurveyCrudTest extends TestCase
         $id = $payload['data']['id'];
         $survey = $this->db->selectOne('SELECT * FROM surveys WHERE id = ?', [$id]);
         $this->assertEquals('Test Survey', $survey->title);
+        $this->assertEquals(1, $survey->owner_user_id);
     }
 
     public function testCreateSurveyInvalidJson()
@@ -79,7 +86,7 @@ class SurveyCrudTest extends TestCase
             'questions_json' => '{invalid json',
             'status' => 'draft'
         ];
-        $request = $this->createRequest('POST', '/api/admin/surveys', $body);
+        $request = $this->createRequest('POST', '/api/manage/surveys', $body);
         $response = $this->app->handle($request);
 
         $this->assertEquals(400, $response->getStatusCode());
@@ -93,11 +100,12 @@ class SurveyCrudTest extends TestCase
             'public_id' => 'test_id',
             'title' => 'Get Test',
             'questions_json' => json_encode(['pages' => []]),
+            'owner_user_id' => 1,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
 
-        $request = $this->createRequest('GET', '/api/admin/surveys/' . $id);
+        $request = $this->createRequest('GET', '/api/manage/surveys/' . $id);
         $response = $this->app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -112,12 +120,13 @@ class SurveyCrudTest extends TestCase
             'public_id' => 'test_id_upd',
             'title' => 'Old Title',
             'questions_json' => json_encode(['pages' => []]),
+            'owner_user_id' => 1,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
 
         $body = ['title' => 'New Title'];
-        $request = $this->createRequest('PUT', '/api/admin/surveys/' . $id, $body);
+        $request = $this->createRequest('PUT', '/api/manage/surveys/' . $id, $body);
         $response = $this->app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -132,11 +141,12 @@ class SurveyCrudTest extends TestCase
             'public_id' => 'test_id_del',
             'title' => 'Del Test',
             'questions_json' => json_encode(['pages' => []]),
+            'owner_user_id' => 1,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
 
-        $request = $this->createRequest('DELETE', '/api/admin/surveys/' . $id);
+        $request = $this->createRequest('DELETE', '/api/manage/surveys/' . $id);
         $response = $this->app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -151,6 +161,7 @@ class SurveyCrudTest extends TestCase
             'public_id' => 'test_id_conf',
             'title' => 'Conflict Test',
             'questions_json' => json_encode(['pages' => []]),
+            'owner_user_id' => 1,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
@@ -160,6 +171,7 @@ class SurveyCrudTest extends TestCase
             'line_display_name' => 'User',
             'name' => 'User',
             'email' => 'user@example.com',
+            'owner_user_id' => 1,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
@@ -174,7 +186,7 @@ class SurveyCrudTest extends TestCase
             'updated_at' => date('Y-m-d H:i:s')
         ]);
 
-        $request = $this->createRequest('DELETE', '/api/admin/surveys/' . $survey_id);
+        $request = $this->createRequest('DELETE', '/api/manage/surveys/' . $survey_id);
         $response = $this->app->handle($request);
 
         $this->assertEquals(409, $response->getStatusCode());
@@ -184,9 +196,51 @@ class SurveyCrudTest extends TestCase
 
     public function testAuthRequired()
     {
-        $request = (new ServerRequestFactory())->createServerRequest('GET', '/api/admin/surveys');
+        unset($_SESSION['owner_user_id']);
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/api/manage/surveys');
         $response = $this->app->handle($request);
 
         $this->assertEquals(401, $response->getStatusCode());
+    }
+
+    public function testClearStartsAtEndsAt()
+    {
+        $id = $this->db->table('surveys')->insertGetId([
+            'public_id' => 'test_id_clear',
+            'title' => 'Clear Test',
+            'questions_json' => json_encode(['pages' => []]),
+            'starts_at' => '2024-01-01 00:00:00',
+            'ends_at' => '2024-12-31 23:59:59',
+            'owner_user_id' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s')
+        ]);
+
+        // Verify initially set
+        $survey = $this->db->selectOne('SELECT * FROM surveys WHERE id = ?', [$id]);
+        $this->assertNotNull($survey->starts_at);
+        $this->assertNotNull($survey->ends_at);
+
+        // Update with null
+        $body = [
+            'starts_at' => null,
+            'ends_at' => null
+        ];
+        $request = $this->createRequest('PUT', '/api/manage/surveys/' . $id, $body);
+        $response = $this->app->handle($request);
+
+        $this->assertEquals(200, $response->getStatusCode());
+
+        // Verify cleared in DB
+        $survey = $this->db->selectOne('SELECT * FROM surveys WHERE id = ?', [$id]);
+        $this->assertNull($survey->starts_at);
+        $this->assertNull($survey->ends_at);
+
+        // Verify GET response also shows null
+        $requestGet = $this->createRequest('GET', '/api/manage/surveys/' . $id);
+        $responseGet = $this->app->handle($requestGet);
+        $payloadGet = json_decode((string)$responseGet->getBody(), true);
+        $this->assertNull($payloadGet['data']['starts_at']);
+        $this->assertNull($payloadGet['data']['ends_at']);
     }
 }

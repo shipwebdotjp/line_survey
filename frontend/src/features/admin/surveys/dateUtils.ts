@@ -22,8 +22,8 @@ export function toDatetimeLocal(dateStr: string | null | undefined): string {
 /**
  * Converts a datetime-local input value (YYYY-MM-DDTHH:mm) to database date string (YYYY-MM-DD HH:mm:ss)
  */
-export function fromDatetimeLocal(value: string | null | undefined): string | undefined {
-  if (!value) return undefined;
+export function fromDatetimeLocal(value: string | null | undefined): string | null {
+  if (!value) return null;
   // If it's already in DB format, return as is (but ensure no T)
   if (!value.includes('T')) return value;
 
