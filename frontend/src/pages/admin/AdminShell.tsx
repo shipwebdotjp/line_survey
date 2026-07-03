@@ -103,6 +103,8 @@ const AdminShell: React.FC = () => {
       } else if (detailMatch) {
         breadcrumbs.push({ label: '詳細', path: pathname });
       }
+    } else if (pathname === '/manage/honorifics') {
+      breadcrumbs.push({ label: '敬称設定', path: pathname });
     } else if (pathname === '/manage/profile/edit') {
       breadcrumbs.push({ label: 'プロフィール編集', path: pathname });
     }
@@ -168,6 +170,14 @@ const AdminShell: React.FC = () => {
                 className={({ isActive }) => isActive ? 'active' : ''}
               >
                 回答者管理
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/manage/honorifics"
+                className={({ isActive }) => isActive ? 'active' : ''}
+              >
+                敬称設定
               </NavLink>
             </li>
           </ul>

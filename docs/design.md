@@ -303,6 +303,30 @@ SurveyJS の定義と公開状態を保持する。
 - メール宛名は `{name}{honorific}` とする
 - `honorific` が空なら `{name}さん` をフォールバックにする
 
+### 敬称候補の管理（オーナー別）
+
+手入力時に選択できる敬称候補をオーナーごとに管理する。
+
+#### `owner_honorific_options` テーブル
+オーナーが設定した敬称を保持する。
+
+- `id`
+- `owner_user_id` (FK to users.id)
+- `honorific`
+- `sort_order`
+- `created_at`
+- `updated_at`
+
+制約:
+- `(owner_user_id, honorific)` は一意。
+
+#### 候補の解決ロジック
+1. オーナー設定の敬称を取得（`sort_order`順）。
+2. デフォルトの敬称（さん、様、先生）を結合。
+3. 重複を排除。
+
+この結果を公開アンケートAPIの `honorific_options` フィールドとして提供する。
+
 ## 13. メール設計
 
 - 新規回答時と編集回答時の両方で回答控えメールを送る
