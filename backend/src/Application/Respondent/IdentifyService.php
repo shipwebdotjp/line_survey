@@ -16,7 +16,8 @@ final class IdentifyService
 
     public function __construct(
         private RespondentRepository $respondentRepository,
-        private RespondentMasterRepository $masterRepository
+        private RespondentMasterRepository $masterRepository,
+        private HonorificService $honorificService
     ) {
     }
 
@@ -95,6 +96,15 @@ final class IdentifyService
      */
     public function saveManual(string $lineUserId, string $lineDisplayName, array $data, int $ownerUserId): array
     {
+        $honorific = $data['honorific'] ?? null;
+        if ($honorific === '') {
+            $honorific = null;
+        }
+
+        if (!$this->honorificService->isValid($ownerUserId, $honorific)) {
+            throw new \InvalidArgumentException('Invalid honorific');
+        }
+
         // Check if already exists (to be safe/idempotent)
         $existing = $this->respondentRepository->findBy([
             'line_user_id' => $lineUserId,
@@ -106,7 +116,7 @@ final class IdentifyService
                 'line_display_name' => $lineDisplayName,
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'honorific' => $data['honorific'] ?? null,
+                'honorific' => $honorific,
                 'is_manually_entered' => true,
             ];
             $this->respondentRepository->update((int)$respondent['id'], $updateData);
@@ -120,7 +130,7 @@ final class IdentifyService
             'respondent_master_id' => null,
             'name' => $data['name'],
             'email' => $data['email'],
-            'honorific' => $data['honorific'] ?? null,
+            'honorific' => $honorific,
             'is_manually_entered' => true,
         ]);
 

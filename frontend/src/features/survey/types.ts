@@ -50,6 +50,7 @@ export interface SurveyData {
     allow_edit: boolean;
     starts_at: string | null;
     ends_at: string | null;
+    honorific_options: string[];
   } | null;
 }
 

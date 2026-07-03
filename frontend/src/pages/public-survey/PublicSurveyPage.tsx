@@ -448,6 +448,7 @@ const PublicSurveyPage: React.FC = () => {
             onManualSubmit={handleManualSubmit}
             isSubmitting={isIdentifying}
             submitError={identifyError}
+            honorificOptions={surveyData.survey?.honorific_options}
           />
         )}
 
