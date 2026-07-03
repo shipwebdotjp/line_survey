@@ -83,9 +83,11 @@ class OwnerHonorificOptionRepository
             implode(', ', $sets)
         );
 
-        $affected = $this->db->update($sql, $bindings);
+        $this->db->update($sql, $bindings);
 
-        return $affected > 0;
+        // Always return true because existence is verified by the UseCase
+        // and MySQL returns 0 affected rows if values are unchanged.
+        return true;
     }
 
     public function delete(int $id, int $ownerUserId): bool
