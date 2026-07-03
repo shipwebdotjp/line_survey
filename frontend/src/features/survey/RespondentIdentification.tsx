@@ -4,25 +4,13 @@ import type { Respondent, IdentifyStatus } from './types';
 
 const DEFAULT_HONORIFICS = ['さん', '様', '先生'];
 
-const parseHonorificOptions = (value: string | undefined): string[] => {
-  const parsed = (value ?? '')
-    .split(/[,、]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  const unique = Array.from(new Set(parsed));
-  return unique.length > 0 ? unique : DEFAULT_HONORIFICS;
-};
-
-const HONORIFIC_OPTIONS = parseHonorificOptions(import.meta.env.VITE_RESPONDENT_HONORIFICS);
-const DEFAULT_HONORIFIC = HONORIFIC_OPTIONS[0] ?? '';
-
 interface RespondentIdentificationProps {
   status: IdentifyStatus;
   respondent: Respondent | null;
   onManualSubmit: (data: { name: string; email: string; honorific: string }) => void;
   isSubmitting: boolean;
   submitError: string | null;
+  honorificOptions?: string[];
 }
 
 const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
@@ -31,13 +19,14 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
   onManualSubmit,
   isSubmitting,
   submitError,
+  honorificOptions = DEFAULT_HONORIFICS,
 }) => {
   // const navigate = useNavigate();
   // const location = useLocation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    honorific: DEFAULT_HONORIFIC,
+    honorific: honorificOptions[0] ?? '',
   });
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
 
@@ -151,7 +140,7 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
               onChange={handleChange}
               style={{ ...inputStyle, width: 'auto' }}
             >
-              {HONORIFIC_OPTIONS.map((honorific) => (
+              {honorificOptions.map((honorific) => (
                 <option key={honorific} value={honorific}>
                   {honorific}
                 </option>

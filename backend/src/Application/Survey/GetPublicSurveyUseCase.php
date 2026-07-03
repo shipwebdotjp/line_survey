@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Survey;
 
+use App\Application\Respondent\HonorificService;
 use App\Infrastructure\Database\SurveyRepository;
 use App\Infrastructure\Support\DateTimeHelper;
 use DateTimeImmutable;
@@ -11,7 +12,8 @@ use DateTimeImmutable;
 final class GetPublicSurveyUseCase
 {
     public function __construct(
-        private SurveyRepository $surveyRepository
+        private SurveyRepository $surveyRepository,
+        private HonorificService $honorificService
     ) {
     }
 
@@ -55,6 +57,7 @@ final class GetPublicSurveyUseCase
                 'allow_edit' => (bool)$survey['allow_edit'],
                 'starts_at' => DateTimeHelper::formatTokyo($startsAt),
                 'ends_at' => DateTimeHelper::formatTokyo($endsAt),
+                'honorific_options' => $this->honorificService->resolveForOwner((int)$survey['owner_user_id']),
             ],
         ];
     }
