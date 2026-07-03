@@ -29,6 +29,10 @@ use App\Presentation\Http\Admin\Respondent\ListRespondentsAction;
 use App\Presentation\Http\Admin\Respondent\GetRespondentAction as AdminGetRespondentAction;
 use App\Presentation\Http\Admin\Respondent\UpdateRespondentAction as AdminUpdateRespondentAction;
 use App\Presentation\Http\Admin\Respondent\DeleteRespondentAction;
+use App\Presentation\Http\Admin\Respondent\ListOwnerHonorificOptionsAction;
+use App\Presentation\Http\Admin\Respondent\CreateOwnerHonorificOptionAction;
+use App\Presentation\Http\Admin\Respondent\UpdateOwnerHonorificOptionAction;
+use App\Presentation\Http\Admin\Respondent\DeleteOwnerHonorificOptionAction;
 use App\Presentation\Http\JsonResponse;
 use App\Presentation\Http\Middleware\AdminAuthMiddleware;
 use App\Presentation\Http\Liff\IdentifyAction;
@@ -138,6 +142,12 @@ return function (App $app) {
             $adminGroup->get('/respondents/{id:[0-9]+}', AdminGetRespondentAction::class);
             $adminGroup->put('/respondents/{id:[0-9]+}', AdminUpdateRespondentAction::class);
             $adminGroup->delete('/respondents/{id:[0-9]+}', DeleteRespondentAction::class);
+
+            // Honorific Options
+            $adminGroup->get('/honorific-options', ListOwnerHonorificOptionsAction::class);
+            $adminGroup->post('/honorific-options', CreateOwnerHonorificOptionAction::class);
+            $adminGroup->put('/honorific-options/{id:[0-9]+}', UpdateOwnerHonorificOptionAction::class);
+            $adminGroup->delete('/honorific-options/{id:[0-9]+}', DeleteOwnerHonorificOptionAction::class);
         })->add(AdminAuthMiddleware::class);
     })->add(RequestSafetyMiddleware::class)
       ->add(SessionMiddleware::class);
