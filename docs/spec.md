@@ -642,6 +642,10 @@ MVPではBasic認証。
 - `POST /api/manage/surveys`
 - `GET /api/manage/surveys/{id}`
 - `PUT /api/manage/surveys/{id}`
+    - アンケート情報を更新する。
+    - `starts_at` / `ends_at` について：
+        - キーを省略した場合は現在の値を維持する。
+        - 明示的に `null` を送った場合は値を削除（DB上は `NULL`）する。
 - `DELETE /api/manage/surveys/{id}`
 - `POST /api/manage/surveys/{id}/duplicate`
 - `GET /api/manage/surveys/{id}/responses`

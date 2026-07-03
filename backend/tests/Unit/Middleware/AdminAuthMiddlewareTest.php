@@ -57,7 +57,7 @@ class AdminAuthMiddlewareTest extends TestCase
     public function testReturns403IfUserIsNotAdmin(): void
     {
         $_SESSION['owner_user_id'] = 1;
-        $user = ['id' => 1, 'line_display_name' => 'Regular User', 'role' => 'user'];
+        $user = ['id' => 1, 'line_display_name' => 'Regular User', 'role' => 'guest'];
         $this->userRepository->method('findById')->with(1)->willReturn($user);
 
         $this->request->expects($this->never())->method('withAttribute');

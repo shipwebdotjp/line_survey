@@ -27,8 +27,8 @@ export interface Survey {
   status: SurveyStatus;
   allow_multiple: boolean;
   allow_edit: boolean;
-  starts_at?: string;
-  ends_at?: string;
+  starts_at: string | null;
+  ends_at: string | null;
   send_confirmation_email: boolean;
   include_answers_in_email: boolean;
   created_at: string;
@@ -43,8 +43,8 @@ export interface SurveyCreateParams {
   questions_json: QuestionsJSON;
   allow_multiple: boolean;
   allow_edit: boolean;
-  starts_at?: string;
-  ends_at?: string;
+  starts_at?: string | null;
+  ends_at?: string | null;
   send_confirmation_email: boolean;
   include_answers_in_email: boolean;
 }
