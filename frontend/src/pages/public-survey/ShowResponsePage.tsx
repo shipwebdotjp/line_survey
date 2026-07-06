@@ -82,7 +82,7 @@ const ShowResponsePage: React.FC = () => {
     };
 
     fetchData();
-  }, [public_id, edit_token, isLoggedIn, idToken]);
+  }, [isLoggedIn, public_id, edit_token, identify]);
 
   if (isLoading) {
     return (

@@ -16,13 +16,29 @@ const PublicFooter: React.FC = () => {
   const publicId = match ? match[1] : searchParams.get('public_id');
 
   useEffect(() => {
+    let active = true;
+    setRespondent(null);
+
     if (isLoggedIn && publicId) {
-      getRespondentProfile(() => identify(publicId))
-        .then(setRespondent)
-        .catch(() => {
+      const fetchProfile = async () => {
+        try {
+          const identifyResult = await identify(publicId);
+          if (!active || !identifyResult.success) return;
+
+          const profile = await getRespondentProfile();
+          if (active) {
+            setRespondent(profile);
+          }
+        } catch (error) {
           // Ignore error, respondent might not be identified yet
-        });
+        }
+      };
+      fetchProfile();
     }
+
+    return () => {
+      active = false;
+    };
   }, [isLoggedIn, publicId, identify]);
 
   return (

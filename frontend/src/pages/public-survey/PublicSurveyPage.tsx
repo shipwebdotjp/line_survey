@@ -151,7 +151,7 @@ const PublicSurveyPage: React.FC = () => {
     };
 
     fetchData();
-  }, [isLoggedIn, public_id, idToken]);
+  }, [isLoggedIn, public_id, idToken, identify]);
 
   const handleManualSubmit = async (data: { name: string; email: string; honorific: string }) => {
     if (!idToken || !public_id) return;
