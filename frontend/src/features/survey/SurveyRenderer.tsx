@@ -1,6 +1,7 @@
 import React, { useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
+import { DefaultLight, DefaultDark } from 'survey-core/themes';
 import 'survey-core/survey-core.min.css';
 
 interface SurveyRendererProps {
@@ -86,7 +87,7 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
   useEffect(() => {
     const matcher = window.matchMedia('(prefers-color-scheme: dark)');
     const updateTheme = (e: MediaQueryListEvent | MediaQueryList) => {
-      survey.applyTheme(e.matches ? 'defaultV2-dark' : 'defaultV2');
+      survey.applyTheme(e.matches ? DefaultDark : DefaultLight);
     };
 
     updateTheme(matcher);
