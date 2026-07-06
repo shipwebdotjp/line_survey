@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import liff from '@line/liff';
 
 export interface UseLiffReturn {
@@ -117,7 +117,7 @@ export const useLiff = (options: UseLiffOptions = {}): UseLiffReturn => {
    * Establishes a server-side session using the current LIFF ID token.
    * This should be called after LIFF initialization and login, or when a session expires.
    */
-  const identify = async (publicId: string): Promise<{ success: boolean; error?: string }> => {
+  const identify = useCallback(async (publicId: string): Promise<{ success: boolean; error?: string }> => {
     if (!publicId) {
       console.warn('Cannot identify: publicId is required.');
       return { success: false, error: 'アンケートIDが指定されていません。' };
@@ -150,7 +150,7 @@ export const useLiff = (options: UseLiffOptions = {}): UseLiffReturn => {
       console.error('Identification failed', err);
       return { success: false, error: '通信エラーが発生しました。' };
     }
-  };
+  }, []);
 
   return {
     liff,
