@@ -57,51 +57,19 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
 
   const displayData = isReadOnly && respondent ? respondent : formData;
 
-  const containerStyle: React.CSSProperties = {
-    padding: '1.5rem',
-    border: '1px solid #ddd',
-    borderRadius: '8px',
-    backgroundColor: '#f9f9f9',
-    marginBottom: '2rem',
-  };
-
-  const fieldStyle: React.CSSProperties = {
-    marginBottom: '1rem',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontWeight: 'bold',
-    marginBottom: '0.25rem',
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '0.5rem',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    boxSizing: 'border-box',
-  };
-
-  const errorTextStyle: React.CSSProperties = {
-    color: '#ff4d4f',
-    fontSize: '0.8rem',
-    marginTop: '0.25rem',
-  };
-
   if (isReadOnly) {
     return (
-      <div style={containerStyle}>
-        <h2 style={{ fontSize: '1.2rem', color: '#333', marginBottom: '1rem' }}>ご本人情報の確認</h2>
-        <div style={fieldStyle}>
-          <label style={labelStyle}>お名前</label>
-          <div>{displayData.name} {displayData.honorific}</div>
+      <div className="public-identification-container">
+        <h2 className="public-identification-title">ご本人情報の確認</h2>
+        <div className="public-form-group">
+          <label className="public-form-label">お名前</label>
+          <div className="public-form-readonly-value">{displayData.name} {displayData.honorific}</div>
         </div>
-        <div style={fieldStyle}>
-          <label style={labelStyle}>メールアドレス</label>
-          <div>{displayData.email}</div>
+        <div className="public-form-group">
+          <label className="public-form-label">メールアドレス</label>
+          <div className="public-form-readonly-value">{displayData.email}</div>
         </div>
-        <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '1rem' }}>
+        <p className="public-form-help">
           {status === 'manual_saved' ? 'お名前とメールアドレスを保存しました。' : 'ご自分の情報が正しいかどうかをご確認ください。'}
         </p>
       </div>
@@ -109,16 +77,16 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
   }
 
   return (
-    <div style={containerStyle}>
-      <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>ご本人情報の入力</h2>
+    <div className="public-identification-container">
+      <h2 className="public-identification-title">ご本人情報の入力</h2>
       {submitError && (
-        <div style={{ ...errorTextStyle, marginBottom: '1rem', padding: '0.5rem', border: '1px solid #ff4d4f', borderRadius: '4px', backgroundColor: '#fff2f0' }}>
+        <div className="public-error-message">
           {submitError}
         </div>
       )}
       <form onSubmit={handleSubmit}>
-        <div style={fieldStyle}>
-          <label htmlFor="name" style={labelStyle}>お名前</label>
+        <div className="public-form-group">
+          <label htmlFor="name" className="public-form-label">お名前</label>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
             <div style={{ flex: 1 }}>
               <input
@@ -127,18 +95,16 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                style={{
-                  ...inputStyle,
-                  borderColor: errors.name ? '#ff4d4f' : '#ccc',
-                }}
+                className={`public-form-control ${errors.name ? 'has-error' : ''}`}
               />
-              {errors.name && <div style={errorTextStyle}>{errors.name}</div>}
+              {errors.name && <div className="public-form-error-text">{errors.name}</div>}
             </div>
             <select
               name="honorific"
               value={formData.honorific}
               onChange={handleChange}
-              style={{ ...inputStyle, width: 'auto' }}
+              className="public-form-control"
+              style={{ width: 'auto' }}
             >
               {honorificOptions.map((honorific) => (
                 <option key={honorific} value={honorific}>
@@ -149,20 +115,17 @@ const RespondentIdentification: React.FC<RespondentIdentificationProps> = ({
             </select>
           </div>
         </div>
-        <div style={fieldStyle}>
-          <label htmlFor="email" style={labelStyle}>メールアドレス</label>
+        <div className="public-form-group">
+          <label htmlFor="email" className="public-form-label">メールアドレス</label>
           <input
             type="email"
             id="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            style={{
-              ...inputStyle,
-              borderColor: errors.email ? '#ff4d4f' : '#ccc',
-            }}
+            className={`public-form-control ${errors.email ? 'has-error' : ''}`}
           />
-          {errors.email && <div style={errorTextStyle}>{errors.email}</div>}
+          {errors.email && <div className="public-form-error-text">{errors.email}</div>}
         </div>
         <button
           type="submit"

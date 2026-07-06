@@ -273,7 +273,7 @@ const PublicSurveyPage: React.FC = () => {
       <div className="public-container">
         <div className="public-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>エラー</h1>
-          <p>{error}</p>
+          <p className="public-error-message">{error}</p>
         </div>
       </div>
     );
@@ -284,7 +284,7 @@ const PublicSurveyPage: React.FC = () => {
       <div className="public-container">
         <div className="public-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>エラー</h1>
-          <p>アンケートデータの取得に失敗しました。</p>
+          <p className="public-error-message">アンケートデータの取得に失敗しました。</p>
         </div>
       </div>
     );
@@ -316,7 +316,7 @@ const PublicSurveyPage: React.FC = () => {
 
           {history && history.length > 0 && (
             <div style={{ textAlign: 'left', marginTop: '2rem' }}>
-              <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem', fontWeight: 'bold', borderBottom: '1px solid #e5e7eb', paddingBottom: '0.5rem' }}>
+              <h2 className="public-history-title">
                 回答履歴
               </h2>
               <ResponseHistoryList history={history} surveyPublicId={public_id} />
@@ -339,22 +339,22 @@ const PublicSurveyPage: React.FC = () => {
           <p style={{ marginBottom: '1rem' }}>ご協力ありがとうございました。</p>
 
           {submittedResponse.email_error ? (
-            <p style={{ marginBottom: '1.5rem', color: '#dc3545' }}>
+            <p className="public-error-message" style={{ marginBottom: '1.5rem' }}>
               ※回答控えメールの送信に失敗しました。回答自体は保存されています。
             </p>
           ) : submittedResponse.email_sent_at ? (
-            <p style={{ marginBottom: '1.5rem', color: '#28a745' }}>
+            <p className="public-success-message" style={{ marginBottom: '1.5rem' }}>
               回答の控えをメールでお送りしました。ご確認ください。
             </p>
           ) : null}
 
           {canEditResponse && (
-            <div style={{ marginTop: '2rem', padding: '1rem', background: '#f8f9fa', borderRadius: '8px' }}>
+            <div className="public-identification-container" style={{ marginTop: '2rem', textAlign: 'left' }}>
               <p style={{ fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>回答の修正用URL:</p>
-              <p style={{ fontSize: '0.8rem', wordBreak: 'break-all', color: '#4f46e5' }}>
-                <a href={editUrl}>{editUrl}</a>
+              <p style={{ fontSize: '0.8rem', wordBreak: 'break-all' }}>
+                <a href={editUrl} style={{ color: 'var(--accent)' }}>{editUrl}</a>
               </p>
-              <p style={{ fontSize: '0.8rem', marginTop: '0.5rem', color: '#666' }}>
+              <p className="public-form-help" style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>
                 ※後から回答を修正するためのURLはメールでもお送りしています。
               </p>
             </div>
@@ -369,7 +369,7 @@ const PublicSurveyPage: React.FC = () => {
       <div className="public-container">
         <div className="public-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>{surveyData.survey?.title}</h1>
-          <p style={{ marginBottom: '2rem', color: '#6b7280' }}>既にご回答いただいています。</p>
+          <p style={{ marginBottom: '2rem', color: 'var(--text)' }}>既にご回答いただいています。</p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
             <button
@@ -406,24 +406,13 @@ const PublicSurveyPage: React.FC = () => {
       <div className="public-card">
         <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{surveyData.survey?.title}</h1>
         {surveyData.survey?.description && (
-          <p style={{ marginBottom: '1.5rem', color: '#6b7280' }}>{surveyData.survey.description}</p>
+          <p style={{ marginBottom: '1.5rem', color: 'var(--text)' }}>{surveyData.survey.description}</p>
         )}
 
         {isDebugMode && (
-          <details style={{
-            marginBottom: '1rem',
-            padding: '0.75rem 1rem',
-            border: '1px solid #d1d5db',
-            borderRadius: '8px',
-            background: '#f9fafb'
-          }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>Debug info</summary>
-            <pre style={{
-              margin: '0.75rem 0 0',
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-              fontSize: '0.8rem'
-            }}>
+          <details className="public-debug-info">
+            <summary>Debug info</summary>
+            <pre>
               {JSON.stringify({
                 public_id,
                 isLoggedIn,
@@ -455,27 +444,12 @@ const PublicSurveyPage: React.FC = () => {
         {showSurvey && (
           <div style={{ marginTop: '1rem' }}>
             {submitError && (
-              <div style={{
-                padding: '1rem',
-                marginBottom: '1rem',
-                backgroundColor: '#fef2f2',
-                color: '#991b1b',
-                borderRadius: '4px',
-                border: '1px solid #fecaca'
-              }}>
+              <div className="public-error-message">
                 {submitError}
               </div>
             )}
             {autoSaveError && (
-              <div style={{
-                padding: '0.5rem 1rem',
-                marginBottom: '1rem',
-                backgroundColor: '#fffbeb',
-                color: '#92400e',
-                borderRadius: '4px',
-                border: '1px solid #fef3c7',
-                fontSize: '0.875rem'
-              }}>
+              <div className="public-warning-message">
                 {autoSaveError}
               </div>
             )}
