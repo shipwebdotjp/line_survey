@@ -85,6 +85,10 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
   }, [survey, onValueChanged]);
 
   useEffect(() => {
+    if (!isPublic) {
+      return;
+    }
+
     const matcher = window.matchMedia('(prefers-color-scheme: dark)');
     const updateTheme = (e: MediaQueryListEvent | MediaQueryList) => {
       survey.applyTheme(e.matches ? DefaultDark : DefaultLight);
@@ -96,7 +100,7 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
     return () => {
       matcher.removeEventListener('change', updateTheme);
     };
-  }, [survey]);
+  }, [survey, isPublic]);
 
   useEffect(() => {
     if (onComplete) {
