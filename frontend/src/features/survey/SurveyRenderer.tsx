@@ -32,7 +32,7 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
     model.pageNextText = '次へ';
     model.pagePrevText = '戻る';
     if (readOnly) {
-      model.mode = 'display';
+      model.readOnly = true;
     }
     return model;
   }, [questions, readOnly]);

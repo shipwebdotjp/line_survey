@@ -146,6 +146,7 @@ const ShowResponsePage: React.FC = () => {
               questions={existingResponse.survey_snapshot_json || surveyData.survey.questions_json}
               initialValues={existingResponse.answer_json}
               readOnly={true}
+              isPublic={true}
             />
           )}
         </div>

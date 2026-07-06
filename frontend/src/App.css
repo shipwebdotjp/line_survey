@@ -1499,6 +1499,13 @@
   cursor: not-allowed;
 }
 
+@media (prefers-color-scheme: dark) {
+  .form-control:disabled {
+    background: #1f2028;
+    color: #6b7280;
+  }
+}
+
 .form-checkbox {
   display: flex;
   align-items: center;

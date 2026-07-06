@@ -77,3 +77,6 @@ temp/
 
 cache/
 .playwright-mcp/
+.playwright-cli/
+
+AGENTS.md
