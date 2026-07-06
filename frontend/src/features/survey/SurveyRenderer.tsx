@@ -1,6 +1,7 @@
 import React, { useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
+import { DefaultLight, DefaultDark } from 'survey-core/themes';
 import 'survey-core/survey-core.min.css';
 
 interface SurveyRendererProps {
@@ -24,6 +25,7 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
 }) => {
   const survey = useMemo(() => {
     const model = new Model(questions);
+
     model.showCompletedPage = false;
     // 送信ボタンのラベル
     model.completeText = '回答を送信する';
@@ -83,6 +85,24 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
   }, [survey, onValueChanged]);
 
   useEffect(() => {
+    if (!isPublic) {
+      return;
+    }
+
+    const matcher = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateTheme = (e: MediaQueryListEvent | MediaQueryList) => {
+      survey.applyTheme(e.matches ? DefaultDark : DefaultLight);
+    };
+
+    updateTheme(matcher);
+
+    matcher.addEventListener('change', updateTheme);
+    return () => {
+      matcher.removeEventListener('change', updateTheme);
+    };
+  }, [survey, isPublic]);
+
+  useEffect(() => {
     if (onComplete) {
       const wrappedOnComplete = (sender: Model) => {
         if (isSubmittingRef.current) return;
@@ -108,36 +128,9 @@ const SurveyRenderer: React.FC<SurveyRendererProps> = ({
     >
       <Survey model={survey} />
       {isSubmitting && (
-        <div style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(255, 255, 255, 0.7)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          pointerEvents: 'all'
-        }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            border: '4px solid #f3f3f3',
-            borderTop: '4px solid #3498db',
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
-            marginBottom: '10px'
-          }} />
-          <div style={{ color: '#333', fontWeight: 'bold' }}>送信中...</div>
-          <style>{`
-            @keyframes spin {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
-            }
-          `}</style>
+        <div className="survey-submit-overlay">
+          <div className="survey-submit-spinner" />
+          <div className="survey-submit-text">送信中...</div>
         </div>
       )}
     </div>

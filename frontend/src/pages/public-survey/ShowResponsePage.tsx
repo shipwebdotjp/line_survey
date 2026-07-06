@@ -99,7 +99,7 @@ const ShowResponsePage: React.FC = () => {
       <div className="public-container">
         <div className="public-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>エラー</h1>
-          <p>{error}</p>
+          <p className="public-error-message">{error}</p>
           <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '1rem' }}>
             <button
               onClick={() => navigate(public_id ? `/s?public_id=${public_id}` : '/s')}
@@ -123,9 +123,9 @@ const ShowResponsePage: React.FC = () => {
     <div className="public-container">
       <div className="public-card">
         <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{surveyData?.survey?.title}</h1>
-        <p style={{ marginBottom: '0.25rem', color: '#6b7280' }}>回答内容</p>
+        <p style={{ marginBottom: '0.25rem', color: 'var(--text)' }}>回答内容</p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem 1rem', fontSize: '0.8rem', color: '#6b7280', marginBottom: '1rem' }}>
+        <div className="public-history-meta" style={{ marginBottom: '1rem' }}>
           {existingResponse && (
             <>
               <div>
@@ -140,7 +140,7 @@ const ShowResponsePage: React.FC = () => {
           )}
         </div>
 
-        <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem', backgroundColor: '#fff' }}>
+        <div style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--bg)' }}>
           {surveyData?.survey && existingResponse && (
             <SurveyRenderer
               questions={existingResponse.survey_snapshot_json || surveyData.survey.questions_json}

@@ -162,11 +162,11 @@ const EditResponsePage: React.FC = () => {
           <p style={{ marginBottom: '1rem' }}>ご協力ありがとうございました。</p>
 
           {emailStatus?.error ? (
-            <p style={{ marginBottom: '1.5rem', color: '#dc3545' }}>
+            <p style={{ marginBottom: '1.5rem', color: 'var(--error)' }}>
               ※修正控えメールの送信に失敗しました。回答の更新は完了しています。
             </p>
           ) : emailStatus?.sent ? (
-            <p style={{ marginBottom: '1.5rem', color: '#28a745' }}>
+            <p style={{ marginBottom: '1.5rem', color: 'var(--success)' }}>
               修正内容の控えをメールでお送りしました。ご確認ください。
             </p>
           ) : null}
@@ -187,16 +187,16 @@ const EditResponsePage: React.FC = () => {
     <div className="public-container">
       <div className="public-card">
         <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>回答の修正: {surveyData?.survey?.title}</h1>
-        <p style={{ marginBottom: '1.5rem', color: '#6b7280' }}>回答内容を修正して、再度送信してください。</p>
+        <p style={{ marginBottom: '1.5rem', color: 'var(--text-muted)' }}>回答内容を修正して、再度送信してください。</p>
 
         {submitError && (
           <div style={{
             padding: '1rem',
             marginBottom: '1rem',
-            backgroundColor: '#fef2f2',
-            color: '#991b1b',
+            backgroundColor: 'color-mix(in srgb, var(--error), transparent 90%)',
+            color: 'var(--error)',
             borderRadius: '4px',
-            border: '1px solid #fecaca'
+            border: '1px solid var(--error)'
           }}>
             {submitError}
           </div>

@@ -168,7 +168,7 @@ const EditRespondentsPage: React.FC = () => {
       <div className="public-container">
         <div className="public-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>エラー</h1>
-          <p>{error}</p>
+          <p className="public-error-message">{error}</p>
           <button
             onClick={() => navigate(validateReturnTo(returnTo))}
             className="public-btn public-btn-secondary"
@@ -186,8 +186,8 @@ const EditRespondentsPage: React.FC = () => {
       <div className="public-card">
         <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', textAlign: 'center' }}>本人情報の編集</h1>
         <form onSubmit={handleSubmit} noValidate>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="name" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem', color: '#374151' }}>お名前</label>
+          <div className="public-form-group">
+            <label htmlFor="name" className="public-form-label">お名前</label>
             <input
               type="text"
               id="name"
@@ -196,25 +196,18 @@ const EditRespondentsPage: React.FC = () => {
               onChange={handleChange}
               aria-invalid={!!fieldErrors.name}
               aria-describedby={fieldErrors.name ? 'name-error' : undefined}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                fontSize: '1rem',
-                border: '1px solid #d1d5db',
-                borderRadius: '0.375rem',
-                boxSizing: 'border-box',
-                borderColor: fieldErrors.name ? '#ef4444' : '#d1d5db'
-              }}
+              className={`public-form-control ${fieldErrors.name ? 'has-error' : ''}`}
+              style={{ padding: '0.75rem' }}
             />
             {fieldErrors.name && (
-              <div id="name-error" style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div id="name-error" className="public-form-error-text">
                 {fieldErrors.name}
               </div>
             )}
           </div>
 
-          <div style={{ marginBottom: '2rem' }}>
-            <label htmlFor="email" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem', color: '#374151' }}>メールアドレス</label>
+          <div className="public-form-group" style={{ marginBottom: '2rem' }}>
+            <label htmlFor="email" className="public-form-label">メールアドレス</label>
             <input
               type="text"
               id="email"
@@ -226,18 +219,11 @@ const EditRespondentsPage: React.FC = () => {
               onBlur={handleEmailBlur}
               aria-invalid={!!fieldErrors.email}
               aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                fontSize: '1rem',
-                border: '1px solid #d1d5db',
-                borderRadius: '0.375rem',
-                boxSizing: 'border-box',
-                borderColor: fieldErrors.email ? '#ef4444' : '#d1d5db'
-              }}
+              className={`public-form-control ${fieldErrors.email ? 'has-error' : ''}`}
+              style={{ padding: '0.75rem' }}
             />
             {fieldErrors.email && (
-              <div id="email-error" style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div id="email-error" className="public-form-error-text">
                 {fieldErrors.email}
               </div>
             )}
