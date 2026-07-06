@@ -3,6 +3,8 @@ import { Form } from '@rjsf/mui';
 import validator from '@rjsf/validator-ajv8';
 import type { IChangeEvent } from '@rjsf/core';
 import type { CustomValidator, FormValidation } from '@rjsf/utils';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { surveyBuilderSchema, surveyBuilderUiSchema } from './builderSchema';
 import type { QuestionsJSON } from './types';
 
@@ -31,6 +33,13 @@ export const validateSurveyNames = (formData: QuestionsJSON | undefined, errors:
 };
 
 const SurveyBuilder: React.FC<SurveyBuilderProps> = ({ value, onChange }) => {
+  const isDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const theme = createTheme({
+    palette: {
+      mode: isDark ? 'dark' : 'light',
+    },
+  });
+
   const validate: CustomValidator<QuestionsJSON> = (formData, errors) => {
     return validateSurveyNames(formData, errors);
   };
@@ -43,18 +52,20 @@ const SurveyBuilder: React.FC<SurveyBuilderProps> = ({ value, onChange }) => {
 
   return (
     <div className="survey-builder-container">
-      <Form
-        schema={surveyBuilderSchema}
-        uiSchema={surveyBuilderUiSchema}
-        validator={validator}
-        customValidate={validate}
-        formData={value}
-        onChange={handleFormChange}
-        liveValidate
-        tagName="div"
-        // Disable automatic submission
-        children={<></>}
-      />
+      <ThemeProvider theme={theme}>
+        <Form
+          schema={surveyBuilderSchema}
+          uiSchema={surveyBuilderUiSchema}
+          validator={validator}
+          customValidate={validate}
+          formData={value}
+          onChange={handleFormChange}
+          liveValidate
+          tagName="div"
+          // Disable automatic submission
+          children={<></>}
+        />
+      </ThemeProvider>
     </div>
   );
 };

@@ -15,6 +15,19 @@ $baseDir = dirname(__DIR__);
 $logFile = $baseDir . '/storage/logs/migrations.log';
 $lockFile = $baseDir . '/storage/logs/migration.lock';
 $phinxConfigPath = $baseDir . '/phinx.php';
+$logDir = dirname($logFile);
+
+if (!is_dir($logDir) && !mkdir($logDir, 0775, true) && !is_dir($logDir)) {
+    if (php_sapi_name() !== 'cli') {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo "Internal Server Error: Unable to create log directory.";
+    } else {
+        echo "[500] Internal Server Error: Unable to create log directory." . PHP_EOL;
+    }
+
+    exit(1);
+}
 
 /**
  * Log message to migrations.log
@@ -91,9 +104,18 @@ if (php_sapi_name() !== 'cli') {
 }
 
 // 4. Initialize Phinx
+$lockCreated = false;
+$responseCode = 200;
+$responseMessage = '';
+
 try {
-    $configArray = require $phinxConfigPath;
-    $config = new Config($configArray);
+    if (file_put_contents($lockFile, date('Y-m-d H:i:s')) === false) {
+        throw new RuntimeException("Unable to create lock file.");
+    }
+
+    $lockCreated = true;
+
+    $config = Config::fromPhp($phinxConfigPath);
 
     $output = new BufferedOutput();
     $manager = new Manager($config, new StringInput(''), $output);
@@ -109,18 +131,25 @@ try {
     $executionOutput = $output->fetch();
     logMigration("Migration completed successfully." . PHP_EOL . $executionOutput, $logFile);
 
-    // Create lock file
-    file_put_contents($lockFile, date('Y-m-d H:i:s'));
-
-    respond(200, "Success: Migration completed." . PHP_EOL . $executionOutput);
+    $responseMessage = "Success: Migration completed." . PHP_EOL . $executionOutput;
 } catch (Throwable $e) {
+    $responseCode = 500;
+    $responseMessage = "Error: Migration failed. Check logs for details.";
+
     $errorMessage = "Migration failed: " . $e->getMessage() . PHP_EOL . $e->getTraceAsString();
     logMigration($errorMessage, $logFile);
 
     if (isset($output)) {
         logMigration("Output before failure:" . PHP_EOL . $output->fetch(), $logFile);
     }
+} finally {
+    if ($lockCreated && file_exists($lockFile) && !unlink($lockFile)) {
+        logMigration("WARNING: Unable to remove lock file.", $logFile);
+    }
+}
 
-    respond(500, "Error: Migration failed. Check logs for details.");
+respond($responseCode, $responseMessage);
+
+if ($responseCode !== 200) {
     exit(1);
 }

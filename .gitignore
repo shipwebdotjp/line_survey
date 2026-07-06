@@ -76,3 +76,4 @@ temp/
 .htpasswd.prod
 
 cache/
+.playwright-mcp/

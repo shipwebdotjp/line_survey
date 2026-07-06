@@ -48,6 +48,11 @@
   #social .button-icon {
     filter: invert(1) brightness(2);
   }
+
+  .form-control:disabled {
+    background: #1f2028;
+    color: #6b7280;
+  }
 }
 
 #root {

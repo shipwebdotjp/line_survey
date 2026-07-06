@@ -100,10 +100,10 @@ const AdminHonorificSettingsPage: React.FC = () => {
         </div>
         <div className="admin-card-body">
           <form onSubmit={handleAdd} className="admin-form-inline">
-            <div className="admin-form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <div className="form-group">
               <input
                 type="text"
-                className="admin-input"
+                className="form-control"
                 placeholder="例: 様"
                 value={newHonorific}
                 onChange={(e) => setNewHonorific(e.target.value)}
@@ -144,7 +144,7 @@ const AdminHonorificSettingsPage: React.FC = () => {
                         {editingId === option.id ? (
                           <input
                             type="text"
-                            className="admin-input"
+                            className="form-control"
                             style={{ margin: 0 }}
                             value={editingValue}
                             onChange={(e) => setEditingValue(e.target.value)}

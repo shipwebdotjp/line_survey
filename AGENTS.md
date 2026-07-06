@@ -64,3 +64,12 @@ It's development stage currently, so don't need to create a test.
 - Never commit secrets or local overrides
 - Keep `.env` values out of version control
 - Avoid committing generated artifacts such as `vendor/`, `node_modules/`, `dist/`, or log files
+
+## Playwright mcp
+- Open Chrome for testing:
+```
+open -a "Google Chrome" --args \
+  --remote-debugging-port=9222 \
+  --user-data-dir="/Users/ship/project/llm/seaart-daily-challenge/chrome" \
+  --disable-blink-features=AutomationControlled
+```

@@ -1445,6 +1445,25 @@
   border-radius: 8px;
 }
 
+.admin-form-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.admin-form-inline .form-group {
+  margin-bottom: 0;
+}
+
+.admin-form-inline .form-control {
+  width: 100%;
+}
+
+.admin-form-inline .admin-button {
+  align-self: flex-start;
+}
+
 .form-group {
   margin-bottom: 1.5rem;
 }
@@ -1457,7 +1476,9 @@
 }
 
 .form-control {
+  display: block;
   width: 100%;
+  box-sizing: border-box;
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -1470,6 +1491,12 @@
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-bg);
+}
+
+.form-control:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
 }
 
 .form-checkbox {
