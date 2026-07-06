@@ -1,7 +1,8 @@
 # ディレクトリ構成
 
 本書は、共用サーバーでも運用しやすいように、`public_html/` を唯一の公開ルートとする構成を定める。  
-フロントエンドの起点は `public_html/index.html`、API の公開入口は `public_html/api/index.php` とする。  
+フロントエンドの起点は `public_html/index.html`、API の主要な公開入口は `public_html/api/index.php` とする。  
+運用用の薄い公開入口は `public_html/api/_ops/` 配下に置く。  
 バックエンド本体は `public_html/` の外に置き、公開ルートから直接参照されない前提で設計する。
 
 ## 1. 基本方針
@@ -9,6 +10,7 @@
 - 公開ルートは `public_html/` のみとする
 - フロントエンドの起点は `public_html/index.html` とする
 - API の公開入口は `public_html/api/index.php` とする
+- 運用用の公開入口は `public_html/api/_ops/` に置く
 - `backend/` は公開ルート外に置く
 - `backend/public/index.php` はバックエンド内部のフロントコントローラとし、公開URLの本体にしない
 - ビジネスロジック、設定、ドキュメント、テストは公開ルート外に置く
@@ -40,13 +42,16 @@ public_html/
 ├── index.html
 ├── assets/
 └── api/
-    └── index.php
+    ├── index.php
+    └── _ops/
+        └── migrate.php
 ```
 
 - `index.html` は React アプリのエントリポイント
 - `assets/` は静的アセット置き場
 - `api/index.php` は API の公開入口
 - `api/index.php` はバックエンド本体へ処理を委譲するだけにする
+- `api/_ops/` は運用用の薄い公開入口を置く
 - ビジネスロジックや設計書は置かない
 
 ### 2.2 `backend/`

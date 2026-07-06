@@ -64,6 +64,11 @@ PHP
 
 require __DIR__ . '/../../backend/public/index.php';
 PHP
+
+  if [ -d "$ROOT_DIR/public_html/api/_ops" ]; then
+    mkdir -p "$staging_public_html/api/_ops"
+    run rsync -a "$ROOT_DIR/public_html/api/_ops/" "$staging_public_html/api/_ops/"
+  fi
 }
 
 stage_backend() {
