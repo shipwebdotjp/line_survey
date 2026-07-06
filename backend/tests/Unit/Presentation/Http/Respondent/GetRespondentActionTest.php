@@ -42,5 +42,6 @@ class GetRespondentActionTest extends TestCase
         $this->assertEquals('様', $body['data']['honorific']);
         $this->assertEquals('JohnD', $body['data']['line_display_name']);
         $this->assertArrayNotHasKey('other_field', $body['data']);
+        $this->assertEquals('no-store', $result->getHeaderLine('Cache-Control'));
     }
 }

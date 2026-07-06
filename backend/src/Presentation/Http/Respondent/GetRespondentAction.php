@@ -21,6 +21,6 @@ final class GetRespondentAction
             'email' => $respondent['email'],
             'honorific' => $respondent['honorific'],
             'line_display_name' => $respondent['line_display_name'],
-        ]);
+        ])->withHeader('Cache-Control', 'no-store');
     }
 }
