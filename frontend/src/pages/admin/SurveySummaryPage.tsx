@@ -25,13 +25,13 @@ const CustomTooltip = ({ active, payload }: any) => {
     const label = data.name || data.payload?.label;
     return (
       <div style={{
-        backgroundColor: '#fff',
-        border: '1px solid #e5e7eb',
+        backgroundColor: 'var(--bg)',
+        border: '1px solid var(--border)',
         padding: '0.5rem 0.75rem',
         borderRadius: '4px',
-        boxShadow: 'rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px'
+        boxShadow: 'var(--shadow)'
       }}>
-        <p style={{ margin: 0, fontSize: '0.875rem', color: '#111827', fontWeight: 500 }}>
+        <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-h)', fontWeight: 500 }}>
           {label}: <span style={{ fontWeight: 600 }}>{data.value}件</span>
         </p>
       </div>
@@ -52,17 +52,17 @@ const SummaryTextCard: React.FC<{ question: QuestionSummary }> = ({ question }) 
           <span className="badge badge-draft ml-2" style={{ marginLeft: '8px' }}>未回答: {question.emptyCount}</span>
         )}
       </div>
-      <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid #e5e7eb', borderRadius: '4px' }}>
+      <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '4px' }}>
         {question.answers && question.answers.length > 0 ? (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {question.answers.map((ans: string, idx: number, arr: string[]) => (
-              <li key={idx} style={{ padding: '0.75rem', borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #e5e7eb' }}>
+              <li key={idx} style={{ padding: '0.75rem', borderBottom: idx === arr.length - 1 ? 'none' : '1px solid var(--border)' }}>
                 {ans}
               </li>
             ))}
           </ul>
         ) : (
-          <p style={{ padding: '1rem', color: '#6b7280' }}>回答はありません</p>
+          <p style={{ padding: '1rem', color: 'var(--text)' }}>回答はありません</p>
         )}
       </div>
     </div>
@@ -255,8 +255,8 @@ const SurveySummaryPage: React.FC = () => {
 
       <div className="mb-8">
         <div className="admin-card" style={{ display: 'inline-block', padding: '1rem 2rem' }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>総回答数</div>
-          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#111827' }}>{summary.totalResponses}</div>
+          <div style={{ fontSize: '0.875rem', color: 'var(--text)' }}>総回答数</div>
+          <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-h)' }}>{summary.totalResponses}</div>
         </div>
       </div>
 
@@ -278,7 +278,7 @@ const SurveySummaryPage: React.FC = () => {
                   <h3>{q.title}</h3>
                 </div>
                 <div className="admin-card-body">
-                  <p style={{ color: '#6b7280' }}>未対応の設問タイプです ({q.type})</p>
+                  <p style={{ color: 'var(--text)' }}>未対応の設問タイプです ({q.type})</p>
                 </div>
               </div>
             );

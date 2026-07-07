@@ -1601,6 +1601,14 @@
   border-bottom: 1px solid var(--border);
 }
 
+.admin-card h2 {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  font-size: 1.25rem;
+  color: var(--text-h);
+  border-bottom: 1px solid var(--border);
+}
+
 .admin-card-header h3 {
   margin: 0;
   font-size: 1.125rem;
@@ -1618,7 +1626,7 @@
 
 .admin-detail-table th,
 .admin-detail-table td {
-  padding: 0.75rem 0;
+  padding: 0.75rem 1.5rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
