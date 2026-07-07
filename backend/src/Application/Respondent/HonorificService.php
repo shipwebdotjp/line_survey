@@ -17,7 +17,8 @@ final class HonorificService
 
     /**
      * Resolve effective honorifics for an owner.
-     * Order: Owner-defined first, then built-in defaults. Deduped.
+     * If owner-defined honorifics exist, only those are returned.
+     * Otherwise, return built-in defaults.
      *
      * @param int $ownerUserId
      * @return string[]
@@ -27,8 +28,11 @@ final class HonorificService
         $options = $this->repository->findAllByOwner($ownerUserId);
         $ownerHonorifics = array_map(fn($opt) => $opt['honorific'], $options);
 
-        $combined = array_merge($ownerHonorifics, self::DEFAULT_HONORIFICS);
-        return array_values(array_unique($combined));
+        if (!empty($ownerHonorifics)) {
+            return array_values(array_unique($ownerHonorifics));
+        }
+
+        return self::DEFAULT_HONORIFICS;
     }
 
     /**

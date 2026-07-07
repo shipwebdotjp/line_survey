@@ -38,14 +38,13 @@ class HonorificServiceTest extends TestCase
             ->with(1)
             ->willReturn([
                 ['honorific' => '教授'],
-                ['honorific' => '様'], // Duplicate with default
+                ['honorific' => '様'],
             ]);
 
         $result = $this->service->resolveForOwner(1);
 
-        // Order: Custom first, then defaults, deduped.
-        // '教授', '様', 'さん', '先生'
-        $this->assertEquals(['教授', '様', 'さん', '先生'], $result);
+        // Custom exists, so defaults (さん, 先生) are NOT included.
+        $this->assertEquals(['教授', '様'], $result);
     }
 
     public function testIsValid(): void
@@ -55,7 +54,7 @@ class HonorificServiceTest extends TestCase
             ->willReturn([['honorific' => '教授']]);
 
         $this->assertTrue($this->service->isValid(1, '教授'));
-        $this->assertTrue($this->service->isValid(1, 'さん'));
+        $this->assertFalse($this->service->isValid(1, 'さん')); // Defaults should be invalid if custom exists
         $this->assertTrue($this->service->isValid(1, ''));
         $this->assertTrue($this->service->isValid(1, null));
         $this->assertFalse($this->service->isValid(1, '王様'));
